@@ -17,9 +17,14 @@ class ProfileController extends Controller
         $tickets = $user->supportTickets()->latest()->get();
         $transactions = $user->walletTransactions()->latest()->get();
         $products = $user->products()->with('category')->latest()->get();
+        $redeemedGiftCards = $user->redeemedGiftCards()->latest()->get();
+        $incomingGiftCards = \App\Models\GiftCard::where('recipient_email', $user->email)
+            ->where('is_redeemed', false)
+            ->latest()
+            ->get();
         $categories = Category::all();
 
-        return view('dashboard', compact('orders', 'addresses', 'tickets', 'transactions', 'products', 'categories'));
+        return view('dashboard', compact('orders', 'addresses', 'tickets', 'transactions', 'products', 'redeemedGiftCards', 'incomingGiftCards', 'categories'));
     }
 
     public function update(Request $request)

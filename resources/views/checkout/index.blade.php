@@ -45,10 +45,39 @@
                         </div>
 
                         <!-- Manual Entry -->
-                        <div x-show="addressMode === 'manual'" x-transition>
-                            <label for="shipping_address" class="block text-sm font-medium text-white/70 mb-3">Full Address Descriptor</label>
-                            <textarea name="shipping_address" id="shipping_address" rows="3" :required="addressMode === 'manual'" :disabled="addressMode === 'saved'" class="w-full px-4 py-3 bg-white/90 border border-gray-200 focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all outline-none font-bold text-gray-900" placeholder="Street, Neighborhood, City, State, ZIP"></textarea>
-                            <p class="text-[9px] text-white/40 mt-2 italic">* Required for direct shipment if no saved endpoint is selected.</p>
+                        <div x-show="addressMode === 'manual'" x-transition class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2">Recipient Name</label>
+                                    <input type="text" name="manual_name" :required="addressMode === 'manual'" :disabled="addressMode === 'saved'" 
+                                           class="w-full px-4 py-3 bg-white/10 border border-white/10 focus:border-primary-500 outline-none transition-all font-bold text-white text-xs tracking-widest" placeholder="Full Legal Name">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2">Contact Number</label>
+                                    <input type="text" name="manual_phone" :required="addressMode === 'manual'" :disabled="addressMode === 'saved'" 
+                                           class="w-full px-4 py-3 bg-white/10 border border-white/10 focus:border-primary-500 outline-none transition-all font-bold text-white text-xs tracking-widest" placeholder="+256 ...">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2">Logistic Endpoint (Street/House)</label>
+                                <input type="text" name="manual_address" :required="addressMode === 'manual'" :disabled="addressMode === 'saved'" 
+                                       class="w-full px-4 py-3 bg-white/10 border border-white/10 focus:border-primary-500 outline-none transition-all font-bold text-white text-xs tracking-widest" placeholder="Plot, Street, Building">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black text-white/50 uppercase tracking-widest mb-2">Target City/Region</label>
+                                <input type="text" name="manual_city" :required="addressMode === 'manual'" :disabled="addressMode === 'saved'" 
+                                       class="w-full px-4 py-3 bg-white/10 border border-white/10 focus:border-primary-500 outline-none transition-all font-bold text-white text-xs tracking-widest" placeholder="City Name">
+                            </div>
+                            
+                            <div class="pt-2 flex items-center gap-3">
+                                <label class="flex items-center gap-3 cursor-pointer group">
+                                    <div class="relative flex items-center justify-center h-4 w-4 bg-white/10 border border-white/20 group-hover:border-primary-500 transition-colors shadow-inner">
+                                        <input type="checkbox" name="save_address" value="1" class="peer absolute inset-0 opacity-0 cursor-pointer">
+                                        <i data-lucide="check" class="w-3 h-3 text-primary-500 opacity-0 peer-checked:opacity-100 transition-opacity"></i>
+                                    </div>
+                                    <span class="text-[10px] font-black text-white/70 uppercase tracking-widest group-hover:text-primary-400 transition-colors">Persist to Address Book</span>
+                                </label>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -69,6 +69,49 @@
     </nav>
 
     <main>
+        <!-- Global Flash Notifications -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+            @if(session('success'))
+                <div x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)" 
+                     class="bg-black text-white p-4 mb-4 flex justify-between items-center shadow-2xl border-l-4 border-primary-500 transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-primary-400"></i>
+                        <span class="text-[10px] font-black uppercase tracking-widest">{{ session('success') }}</span>
+                    </div>
+                    <button @click="show = false"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div x-data="{ show: true }" x-show="show" 
+                     class="bg-red-600 text-white p-4 mb-4 flex justify-between items-center shadow-2xl border-l-4 border-white transition-all">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                        <span class="text-[10px] font-black uppercase tracking-widest">{{ session('error') }}</span>
+                    </div>
+                    <button @click="show = false"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div x-data="{ show: true }" x-show="show" 
+                     class="bg-zinc-900 text-white p-4 mb-4 shadow-2xl border-l-4 border-red-500 transition-all">
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="file-warning" class="w-5 h-5 text-red-500"></i>
+                            <span class="text-[10px] font-black uppercase tracking-widest">Validation Failure</span>
+                        </div>
+                        <button @click="show = false"><i data-lucide="x" class="w-4 h-4"></i></button>
+                    </div>
+                    <ul class="list-none space-y-1">
+                        @foreach($errors->all() as $error)
+                            <li class="text-[9px] font-bold text-gray-400 uppercase tracking-wider">• {{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+        </div>
+
         @yield('content')
     </main>
 

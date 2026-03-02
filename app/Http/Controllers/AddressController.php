@@ -11,7 +11,7 @@ class AddressController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'phone' => 'required|string|max:20',
+            'phone' => 'required|string|max:30',
             'address_line' => 'required|string|max:255',
             'city' => 'required|string|max:255',
         ]);

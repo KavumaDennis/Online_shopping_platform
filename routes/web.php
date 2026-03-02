@@ -22,6 +22,16 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+
+    // Google Login
+    Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
+    Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback']);
+
+    // Password Reset
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
 
 // Authenticated Routes
@@ -60,7 +70,26 @@ Route::middleware('auth')->group(function () {
         Route::delete('/categories/{category}', [AdminController::class, 'deleteCategory'])->name('categories.destroy');
 
         Route::get('/orders', [AdminController::class, 'orders'])->name('orders');
+        Route::get('/orders/{order}', [AdminController::class, 'showOrder'])->name('orders.show');
         Route::patch('/orders/{order}/status', [AdminController::class, 'updateOrderStatus'])->name('orders.update-status');
+
+        // Support Tickets
+        Route::get('/tickets', [AdminController::class, 'tickets'])->name('tickets');
+        Route::patch('/tickets/{ticket}/status', [AdminController::class, 'updateTicketStatus'])->name('tickets.update-status');
+
+        // Return Inquiries
+        Route::get('/returns', [AdminController::class, 'returns'])->name('returns');
+        Route::patch('/returns/{return}/status', [AdminController::class, 'updateReturnStatus'])->name('returns.update-status');
+
+        // User Management
+        Route::get('/users', [AdminController::class, 'users'])->name('users');
+
+        // Gift Cards
+        Route::get('/gift-cards', [AdminController::class, 'giftCards'])->name('gift-cards.index');
+        Route::post('/gift-cards/generate', [AdminController::class, 'generateGiftCards'])->name('gift-cards.generate');
+
+        // Product Utilities
+        Route::post('/products/{product}/toggle-featured', [AdminController::class, 'toggleFeatured'])->name('products.toggle-featured');
     });
 
     // Wishlist Routes
@@ -86,6 +115,11 @@ Route::middleware('auth')->group(function () {
 
     // Wallet Routes
     Route::post('/wallet/deposit', [\App\Http\Controllers\WalletController::class, 'deposit'])->name('wallet.deposit');
+
+    // Gift Cards
+    Route::post('/gift-cards/redeem', [\App\Http\Controllers\GiftCardController::class, 'redeem'])->name('gift-cards.redeem');
+    Route::post('/gift-cards/purchase', [\App\Http\Controllers\GiftCardController::class, 'purchase'])->name('gift-cards.purchase');
+    Route::get('/gift-cards/claim/{code}', [\App\Http\Controllers\GiftCardController::class, 'claim'])->name('gift-cards.claim');
 
     // Direct Checkout
     Route::post('/checkout/direct/{product}', [\App\Http\Controllers\CheckoutController::class, 'direct'])->name('checkout.direct');

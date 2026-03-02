@@ -34,8 +34,11 @@ class CheckoutController extends Controller
         }
 
         $request->validate([
-            'address_id' => 'nullable|exists:addresses,id',
-            'shipping_address' => 'required_without:address_id|nullable|string',
+            'address_id' => 'required_without:manual_address|nullable|exists:addresses,id',
+            'manual_name' => 'required_without:address_id|nullable|string|max:255',
+            'manual_phone' => 'required_without:address_id|nullable|string|max:30',
+            'manual_address' => 'required_without:address_id|nullable|string|max:255',
+            'manual_city' => 'required_without:address_id|nullable|string|max:255',
             'payment_method' => 'required|string',
         ]);
 
@@ -43,13 +46,27 @@ class CheckoutController extends Controller
             return $carry + ($item['price'] * $item['quantity']);
         }, 0);
 
-        $shippingAddress = $request->shipping_address;
+        $shippingAddress = "";
+        
         if ($request->filled('address_id')) {
             $address = \App\Models\Address::find($request->address_id);
             if ($address->user_id !== auth()->id()) {
                 abort(403);
             }
             $shippingAddress = "{$address->name}, {$address->phone} | {$address->address_line}, {$address->city}";
+        } else {
+            $shippingAddress = "{$request->manual_name}, {$request->manual_phone} | {$request->manual_address}, {$request->manual_city}";
+            
+            // Save to address book if requested
+            if ($request->has('save_address')) {
+                auth()->user()->addresses()->create([
+                    'name' => $request->manual_name,
+                    'phone' => $request->manual_phone,
+                    'address_line' => $request->manual_address,
+                    'city' => $request->manual_city,
+                    'is_default' => auth()->user()->addresses()->count() === 0
+                ]);
+            }
         }
 
         try {

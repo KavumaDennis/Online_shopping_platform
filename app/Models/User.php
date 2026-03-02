@@ -22,6 +22,9 @@ class User extends Authenticatable
         'email',
         'password',
         'wallet_balance',
+        'google_id',
+        'google_token',
+        'google_refresh_token',
     ];
 
     /**
@@ -55,6 +58,11 @@ class User extends Authenticatable
     public function reviews()
     {
         return $this->hasMany(Review::class);
+    }
+
+    public function redeemedGiftCards()
+    {
+        return $this->hasMany(GiftCard::class, 'redeemer_id');
     }
 
     public function wishlistProducts()

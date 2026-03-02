@@ -45,6 +45,12 @@
            :class="activeTab === 'payments' ? 'ml-3' : ''">
             <span class="">Payments</span>
         </a>
+        <a href="{{ route('dashboard') }}?tab=gift-cards" 
+           @click.prevent="activeTab = 'gift-cards'; window.history.pushState({}, '', '?tab=gift-cards')"
+           class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all duration-200 shadow-sm hover:shadow-md"
+           :class="activeTab === 'gift-cards' ? 'ml-3' : ''">
+            <span class="">Exchanges & Gift Cards</span>
+        </a>
         <a href="{{ route('dashboard') }}?tab=support" 
            @click.prevent="activeTab = 'support'; window.history.pushState({}, '', '?tab=support')"
            class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all duration-200 shadow-sm hover:shadow-md"

@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\User;
+use App\Models\GiftCard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -14,14 +15,29 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
+        $now = now();
+        $startOfMonth = $now->copy()->startOfMonth();
+        
         $stats = [
             'total_sales' => Order::where('status', 'delivered')->sum('total_amount'),
+            'monthly_sales' => Order::where('status', 'delivered')
+                                   ->where('created_at', '>=', $startOfMonth)
+                                   ->sum('total_amount'),
             'total_orders' => Order::count(),
+            'pending_orders' => Order::where('status', 'pending')->count(),
             'total_products' => Product::count(),
             'total_users' => User::count(),
+            'pending_tickets' => \App\Models\SupportTicket::where('status', 'open')->count(),
+            'pending_returns' => \App\Models\ReturnInquiry::where('status', 'pending')->count(),
         ];
+
         $recentOrders = Order::with('user')->latest()->take(5)->get();
-        return view('admin.dashboard.dashboard', compact('stats', 'recentOrders'));
+        
+        $topProducts = Product::withCount(['orderItems as sales_count' => function($query) {
+            $query->select(\Illuminate\Support\Facades\DB::raw('sum(quantity)'));
+        }])->orderByDesc('sales_count')->take(5)->get();
+
+        return view('admin.dashboard.dashboard', compact('stats', 'recentOrders', 'topProducts'));
     }
 
     public function products()
@@ -179,5 +195,74 @@ class AdminController extends Controller
         }
 
         return redirect()->back()->with('success', 'Order status updated and history recorded!');
+    }
+
+    public function showOrder(Order $order)
+    {
+        $order->load(['user', 'items.product', 'statusHistories' => function($query) {
+            $query->latest();
+        }]);
+        return view('admin.orders.show', compact('order'));
+    }
+
+    public function tickets()
+    {
+        $tickets = \App\Models\SupportTicket::with('user')->latest()->paginate(15);
+        return view('admin.tickets.index', compact('tickets'));
+    }
+
+    public function updateTicketStatus(Request $request, \App\Models\SupportTicket $ticket)
+    {
+        $request->validate(['status' => 'required|in:open,closed']);
+        $ticket->update(['status' => $request->status]);
+        return redirect()->back()->with('success', 'Ticket status updated successfully');
+    }
+
+    public function returns()
+    {
+        $returns = \App\Models\ReturnInquiry::with(['user', 'order', 'product'])->latest()->paginate(15);
+        return view('admin.returns.index', compact('returns'));
+    }
+
+    public function updateReturnStatus(Request $request, \App\Models\ReturnInquiry $return)
+    {
+        $request->validate(['status' => 'required|in:pending,approved,rejected']);
+        $return->update(['status' => $request->status]);
+        return redirect()->back()->with('success', 'Return inquiry status updated successfully');
+    }
+
+    public function users()
+    {
+        $users = User::latest()->paginate(20);
+        return view('admin.users.index', compact('users'));
+    }
+
+    public function toggleFeatured(Product $product)
+    {
+        $product->update(['is_featured' => !$product->is_featured]);
+        return redirect()->back()->with('success', 'Product featured status toggled');
+    }
+
+    public function giftCards()
+    {
+        $giftCards = GiftCard::with('redeemer')->latest()->paginate(15);
+        return view('admin.gift-cards.index', compact('giftCards'));
+    }
+
+    public function generateGiftCards(Request $request)
+    {
+        $request->validate([
+            'count' => 'required|integer|min:1|max:100',
+            'amount' => 'required|numeric|min:100',
+        ]);
+
+        for ($i = 0; $i < $request->count; $i++) {
+            GiftCard::create([
+                'code' => strtoupper(Str::random(16)),
+                'amount' => $request->amount,
+            ]);
+        }
+
+        return redirect()->back()->with('success', "{$request->count} gift card(s) generated successfully!");
     }
 }

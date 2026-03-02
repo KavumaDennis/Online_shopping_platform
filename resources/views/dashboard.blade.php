@@ -4,7 +4,9 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto py-8">
-    <div class="flex flex-col lg:flex-row gap-8" x-data="{ activeTab: '{{ request('tab', 'overview') }}', mobileMenuOpen: false, returnModalOpen: false, returnOrderId: null, returnProducts: [] }">
+    <div class="flex flex-col lg:flex-row gap-8" 
+         x-data="{ activeTab: '{{ request('tab', 'overview') }}', mobileMenuOpen: false, returnModalOpen: false, returnOrderId: null, returnProducts: [] }"
+         @open-return-modal.window="returnModalOpen = true; returnOrderId = $event.detail.orderId; returnProducts = $event.detail.products">
         
         @include('partials.dashboard-sidebar', ['activeTab' => request('tab', 'overview')])
 
@@ -179,9 +181,9 @@
                                                 <p class="text-[9px] font-extrabold text-gray-600 uppercase tracking-wider mb-2">Logistics Pipeline</p>
                                                 <div class="flex gap-1 h-3 mt-1.5">
                                                     <div class="w-8 h-full bg-primary-600"></div>
-                                                    <div class="w-8 h-full {{ in_array(strtolower($order->status), ['processing', 'shipped', 'delivered']) ? 'bg-primary-600' : 'bg-gray-100' }}"></div>
-                                                    <div class="w-8 h-full {{ in_array(strtolower($order->status), ['shipped', 'delivered']) ? 'bg-primary-600' : 'bg-gray-100' }}"></div>
-                                                    <div class="w-8 h-full {{ strtolower($order->status) === 'delivered' ? 'bg-primary-600' : 'bg-gray-100' }}"></div>
+                                                    <div class="w-8 h-full {{ in_array(strtolower($order->status), ['processing', 'shipped', 'delivered']) ? 'bg-primary-600' : 'bg-gray-100 border border-black/40' }}"></div>
+                                                    <div class="w-8 h-full {{ in_array(strtolower($order->status), ['shipped', 'delivered']) ? 'bg-primary-600' : 'bg-gray-100 border border-black/40' }}"></div>
+                                                    <div class="w-8 h-full {{ strtolower($order->status) === 'delivered' ? 'bg-primary-600' : 'bg-gray-100 border border-black/40' }}"></div>
                                                 </div>
                                             </div>
                                         </div>
@@ -193,7 +195,10 @@
                                             Track Shipment
                                         </button>
                                         @if(strtolower($order->status) === 'delivered')
-                                            <button @click="returnModalOpen = true; returnOrderId = {{ $order->id }}; returnProducts = {{ $order->items->map(fn($item) => ['id' => $item->product->id, 'name' => $item->product->name])->toJson() }}" class="px-6 py-3 text-[10px] font-extrabold uppercase tracking-widest border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white transition-all focus:outline-none">Submit Return Inquiry</button>
+                                            <button @click="$dispatch('open-return-modal', { orderId: {{ $order->id }}, products: {{ $order->items->map(fn($item) => ['id' => $item->product->id, 'name' => $item->product->name])->toJson() }} })" 
+                                                    class="px-6 py-3 text-[10px] font-extrabold uppercase tracking-widest border-2 border-red-500 text-red-600 hover:bg-red-500 hover:text-white transition-all focus:outline-none">
+                                                Submit Return Inquiry
+                                            </button>
                                         @endif
                                     </div>
                                 </div>
@@ -340,7 +345,7 @@
                 </div>
 
                 <!-- Add Address Modal (Simple inline for now) -->
-                <div x-data="{ open: false }" @open-address-modal.window="open = true" x-show="open" class="fixed left-[20%]  top-0 z-[100] flex items-center justify-center bg-black/50 p-4" x-cloak>
+                <div x-data="{ open: {{ $errors->any() ? 'true' : 'false' }} }" @open-address-modal.window="open = true" x-show="open" class="fixed left-[20%]  top-0 z-[100] flex items-center justify-center bg-black/50 p-4" x-cloak>
                     <div class="bg-white p-10 max-w-lg w-full shadow-2xl">
                         <h3 class="text-sm font-black text-gray-900 uppercase tracking-[0.3em] mb-8">Add New Logistic Endpoint</h3>
                         <form action="{{ route('addresses.store') }}" method="POST" class="space-y-6">
@@ -416,6 +421,93 @@
                                 @empty
                                 <tr>
                                     <td colspan="4" class="px-8 py-10 text-center text-gray-400 font-bold uppercase tracking-widest">No financial history detected.</td>
+                                </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Gift Cards & Exchanges Section -->
+            <div x-show="activeTab === 'gift-cards'" class="space-y-12" x-cloak>
+                <div class="bg-black/80 p-12 border border-gray-100 shadow-2xl relative overflow-hidden group">
+                    <div class="relative z-10 max-w-xl">
+                        <h2 class="text-3xl font-black text-white tracking-tighter mb-4 uppercase">Redeem Gift Logic</h2>
+                        <p class="text-white/60 font-medium text-sm leading-relaxed uppercase tracking-widest mb-8">Inject unique 16-character sequence to synchronize credits with your secure wallet endpoint.</p>
+                        
+                        <form action="{{ route('gift-cards.redeem') }}" method="POST" class="space-y-6">
+                            @csrf
+                            <div class="flex flex-col sm:flex-row gap-4">
+                                <input type="text" name="code" maxlength="16" placeholder="XXXX-XXXX-XXXX-XXXX" required 
+                                       class="flex-1 bg-white/10 border border-white/20 text-white px-6 py-4 font-black tracking-[0.3em] uppercase focus:border-primary-500 outline-none transition-all placeholder:text-white/20">
+                                <button type="submit" class="bg-white text-black px-10 py-4 font-black uppercase text-[10px] tracking-widest hover:bg-primary-600 hover:text-white transition-all">Synchronize Credits</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="absolute right-0 top-0 h-full w-1/2 flex justify-center items-center opacity-5 pointer-events-none">
+                        <i data-lucide="ticket" class="w-64 h-64 rotate-12 -mr-20"></i>
+                    </div>
+                </div>
+
+                <div class="bg-zinc-100 p-12 border border-gray-100 shadow-sm relative overflow-hidden group">
+                    <div class="relative z-10 max-w-xl">
+                        <h2 class="text-3xl font-black text-gray-900 tracking-tighter mb-4 uppercase">Initialize Gift Protocol</h2>
+                        <p class="text-gray-500 font-medium text-sm leading-relaxed uppercase tracking-widest mb-8">Deallocate credits from your wallet to a new 16-character sequence for a remote recipient.</p>
+                        
+                        <form action="{{ route('gift-cards.purchase') }}" method="POST" class="space-y-6">
+                            @csrf
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Target Email</label>
+                                    <input type="email" name="recipient_email" required placeholder="recipient@example.com" 
+                                           class="w-full bg-white border border-gray-200 text-black px-6 py-4 font-bold outline-none transition-all">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Credit Value (UGX)</label>
+                                    <input type="number" name="amount" min="1000" step="500" required placeholder="10000" 
+                                           class="w-full bg-white border border-gray-200 text-black px-6 py-4 font-bold outline-none transition-all">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Personalized Transmission Message</label>
+                                <textarea name="message" rows="2" placeholder="Enjoy this digital credit..." 
+                                          class="w-full bg-white border border-gray-200 text-black px-6 py-4 font-bold outline-none transition-all"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-black text-white px-10 py-4 font-black uppercase text-[10px] tracking-widest hover:bg-primary-600 transition-all">Authorize Deallocation & Send</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Redemption History -->
+                <section>
+                    <div class="flex items-center gap-3 mb-6">
+                        <h3 class="text-xs font-black text-gray-900 uppercase tracking-[0.2em]">Synchronization Audit Trail</h3>
+                        <div class="h-px flex-1 bg-gray-100"></div>
+                    </div>
+                    <div class="bg-white border border-gray-100 shadow-sm overflow-x-auto">
+                        <table class="w-full text-left font-bold uppercase tracking-widest mb-0">
+                            <thead class="bg-gray-50/50 border-b border-gray-100">
+                                <tr>
+                                    <th class="px-8 py-5 text-[10px] font-extrabold text-gray-600">Sync Date</th>
+                                    <th class="px-8 py-5 text-[10px] font-extrabold text-gray-600">Sequence Code</th>
+                                    <th class="px-8 py-5 text-[10px] font-extrabold text-gray-600">Value (UGX)</th>
+                                    <th class="px-8 py-5 text-[10px] font-extrabold text-gray-600">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y-3 divide-gray-100 bg-black/80">
+                                @forelse($redeemedGiftCards as $card)
+                                <tr class="hover:bg-black/60 transition-colors">
+                                    <td class="px-8 py-6 text-[10px] text-white/70">{{ $card->redeemed_at->format('M d, Y') }}</td>
+                                    <td class="px-8 py-6 text-[11px] text-white">XXXX-XXXX-XXXX-{{ substr($card->code, -4) }}</td>
+                                    <td class="px-8 py-6 text-[11px] text-green-500">+{{ number_format($card->amount) }}</td>
+                                    <td class="px-8 py-6">
+                                        <span class="text-[9px] font-black px-2 py-1 bg-green-500 text-white rounded-sm">SYNCCONFIRMED</span>
+                                    </td>
+                                </tr>
+                                @empty
+                                <tr>
+                                    <td colspan="4" class="px-8 py-10 text-center text-gray-400 text-[10px]">Zero synchronization records detected.</td>
                                 </tr>
                                 @endforelse
                             </tbody>
@@ -664,6 +756,56 @@
             </div>
 
         </main>
+        <!-- Return Inquiry Modal -->
+        <div x-show="returnModalOpen" 
+             class="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 p-4" 
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-cloak>
+            <div class="bg-white p-10 max-w-lg w-full shadow-2xl relative border border-gray-100" @click.away="returnModalOpen = false">
+                <button @click="returnModalOpen = false" class="absolute top-4 right-4 text-gray-400 hover:text-black transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                
+                <h3 class="text-sm font-black text-gray-900 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
+                    <i data-lucide="corner-up-left" class="w-4 h-4 text-red-600"></i>
+                    Initiate Return Protocol
+                </h3>
+                
+                <form action="{{ route('return-inquiries.store') }}" method="POST" class="space-y-6">
+                    @csrf
+                    <input type="hidden" name="order_id" :value="returnOrderId">
+                    
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Target Product Cluster</label>
+                        <select name="product_id" required class="w-full px-4 py-3 bg-gray-50 border border-black/10 focus:border-red-500 outline-none transition-all font-bold text-xs uppercase tracking-wider">
+                            <option value="" disabled selected>Identify Commodity</option>
+                            <template x-for="product in returnProducts" :key="product.id">
+                                <option :value="product.id" x-text="product.name"></option>
+                            </template>
+                        </select>
+                    </div>
+         
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Justification Narrative</label>
+                        <textarea name="reason" rows="4" required 
+                                  class="w-full px-4 py-3 bg-gray-50 border border-black/10 focus:border-red-500 outline-none transition-all font-bold text-xs leading-relaxed" 
+                                  placeholder="Detail the technical or aesthetic failure..."></textarea>
+                        <p class="mt-2 text-[9px] text-gray-400 italic">Minimum 10 characters required for validation.</p>
+                    </div>
+         
+                    <div class="pt-4">
+                        <button type="submit" class="w-full bg-red-600 text-white px-8 py-4 text-[11px] font-black uppercase tracking-[0.2em] hover:bg-red-700 transition-all shadow-xl shadow-red-600/10">
+                            Transmit Inquiry
+                        </button>
+                        <button type="button" @click="returnModalOpen = false" class="w-full mt-3 text-[9px] font-black text-gray-400 uppercase tracking-widest hover:text-gray-900 transition-colors">
+                            Abort Operation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -723,54 +865,3 @@
     }
 </style>
 @endsection
-
-<!-- Return Inquiry Modal -->
-<div x-show="returnModalOpen" 
-     class="fixed inset-0 z-[150] flex items-center justify-center bg-black/60 p-4" 
-     x-transition:enter="transition ease-out duration-300"
-     x-transition:enter-start="opacity-0 scale-95"
-     x-transition:enter-end="opacity-100 scale-100"
-     x-cloak>
-    <div class="bg-white p-10 max-w-lg w-full shadow-2xl relative border border-gray-100" @click.away="returnModalOpen = false">
-        <button @click="returnModalOpen = false" class="absolute top-4 right-4 text-gray-400 hover:text-black transition-colors">
-            <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-        
-        <h3 class="text-sm font-black text-gray-900 uppercase tracking-[0.3em] mb-8 flex items-center gap-2">
-            <i data-lucide="corner-up-left" class="w-4 h-4 text-red-600"></i>
-            Initiate Return Protocol
-        </h3>
-        
-        <form action="{{ route('return-inquiries.store') }}" method="POST" class="space-y-6">
-            @csrf
-            <input type="hidden" name="order_id" :value="returnOrderId">
-            
-            <div>
-                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Target Product Cluster</label>
-                <select name="product_id" required class="w-full px-4 py-3 bg-gray-50 border border-black/10 focus:border-red-500 outline-none transition-all font-bold text-xs uppercase tracking-wider">
-                    <option value="" disabled selected>Identify Commodity</option>
-                    <template x-for="product in returnProducts" :key="product.id">
-                        <option :value="product.id" x-text="product.name"></option>
-                    </template>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Justification Narrative</label>
-                <textarea name="reason" rows="4" required 
-                          class="w-full px-4 py-3 bg-gray-50 border border-black/10 focus:border-red-500 outline-none transition-all font-bold text-xs leading-relaxed" 
-                          placeholder="Detail the technical or aesthetic failure..."></textarea>
-                <p class="mt-2 text-[9px] text-gray-400 italic">Minimum 10 characters required for validation.</p>
-            </div>
-
-            <div class="pt-4">
-                <button type="submit" class="w-full bg-red-600 text-white px-8 py-4 text-[11px] font-black uppercase tracking-[0.2em] hover:bg-red-700 transition-all shadow-xl shadow-red-600/10">
-                    Transmit Inquiry
-                </button>
-                <button type="button" @click="returnModalOpen = false" class="w-full mt-3 text-[9px] font-black text-gray-400 uppercase tracking-widest hover:text-gray-900 transition-colors">
-                    Abort Operation
-                </button>
-            </div>
-        </form>
-    </div>
-</div>

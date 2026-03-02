@@ -58,10 +58,14 @@
                         </p>
                   
                     <nav class="space-y-2 border-t border-black pt-4">
-                        <a href="{{ route('admin.dashboard') }}" class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all hover:shadow-mdtransition-all duration-200 shadow-sm hover:shadow-md">Dashboard</a>
-                        <a href="{{ route('admin.products') }}" class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all hover:shadow-mdtransition-all duration-200 shadow-sm hover:shadow-md">Products</a>
-                        <a href="{{ route('admin.categories') }}" class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all duration-200 shadow-sm hover:shadow-md">Categories</a>
-                        <a href="{{ route('admin.orders') }}" class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all duration-200 shadow-sm hover:shadow-md">Orders</a>
+                        <a href="{{ route('admin.dashboard') }}" class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all duration-200 shadow-sm hover:shadow-md {{ request()->routeIs('admin.dashboard') ? 'ml-3' : '' }}">Dashboard</a>
+                        <a href="{{ route('admin.products') }}" class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all duration-200 shadow-sm hover:shadow-md {{ request()->routeIs('admin.products') ? 'ml-3' : '' }}">Products</a>
+                        <a href="{{ route('admin.categories') }}" class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all duration-200 shadow-sm hover:shadow-md {{ request()->routeIs('admin.categories') ? 'ml-3' : '' }}">Categories</a>
+                        <a href="{{ route('admin.orders') }}" class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all duration-200 shadow-sm hover:shadow-md {{ request()->routeIs('admin.orders') ? 'ml-3' : '' }}">Orders</a>
+                        <a href="{{ route('admin.tickets') }}" class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all duration-200 shadow-sm hover:shadow-md {{ request()->routeIs('admin.tickets') ? 'ml-3' : '' }}">Tickets</a>
+                        <a href="{{ route('admin.returns') }}" class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all duration-200 shadow-sm hover:shadow-md {{ request()->routeIs('admin.returns') ? 'ml-3' : '' }}">Returns</a>
+                        <a href="{{ route('admin.users') }}" class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all duration-200 shadow-sm hover:shadow-md {{ request()->routeIs('admin.users') ? 'ml-3' : '' }}">Users</a>
+                        <a href="{{ route('admin.gift-cards.index') }}" class="block w-fit bg-black/80 text-white px-7 py-2 hover:bg-black/60 transition-all duration-200 shadow-sm hover:shadow-md {{ request()->routeIs('admin.gift-cards.index') ? 'ml-3' : '' }}">Gift Cards</a>
                     </nav>
                 </div>
             </aside>

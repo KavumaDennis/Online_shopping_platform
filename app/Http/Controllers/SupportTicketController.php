@@ -22,6 +22,20 @@ class SupportTicketController extends Controller
             'status' => 'open',
         ]);
 
+        // Send Email Notification
+        try {
+            \Illuminate\Support\Facades\Mail::to(config('mail.from.address'))
+                ->send(new \App\Mail\InquirySubmitted(
+                    auth()->user(),
+                    'Support Ticket',
+                    $request->subject,
+                    $request->message,
+                    $request->order_id
+                ));
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Inquiry Email Failed: ' . $e->getMessage());
+        }
+
         return redirect()->back()->with('success', 'Support ticket submitted successfully!');
     }
 }
