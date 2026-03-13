@@ -145,8 +145,8 @@
                                 @foreach($order->items as $item)
                                     <div class="flex items-center gap-8 mb-8 last:mb-0">
                                         <div class="h-20 w-20 bg-gray-50 flex-shrink-0 border border-gray-200 overflow-hidden rounded-sm">
-                                            @if($item->product->image)
-                                                <img src="{{ asset('storage/' . $item->product->image) }}" class="w-full h-full object-cover">
+                                            @if($item->product->image_url)
+                                                <img src="{{ asset('storage/' . $item->product->image_url) }}" class="w-full h-full object-cover">
                                             @else
                                                 <div class="w-full h-full flex items-center justify-center">
                                                     <i data-lucide="image" class="w-8 h-8 text-gray-200"></i>

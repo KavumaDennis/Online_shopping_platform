@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -13,7 +14,16 @@ class ProductController extends Controller
         $query = $request->get('query');
         $products = Product::where('name', 'like', "%{$query}%")
                          ->take(5)
-                         ->get(['id', 'name', 'slug', 'price', 'image_url']);
+                         ->get(['id', 'name', 'slug', 'price', 'image_url'])
+                         ->map(function ($product) {
+                             return [
+                                 'id' => $product->id,
+                                 'name' => $product->name,
+                                 'slug' => $product->slug,
+                                 'price' => $product->price,
+                                 'image_url' => $product->image_url ? Storage::url($product->image_url) : null,
+                             ];
+                         });
         return response()->json($products);
     }
 

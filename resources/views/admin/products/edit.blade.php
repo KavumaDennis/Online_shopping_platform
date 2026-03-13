@@ -62,9 +62,9 @@
             <!-- Image -->
             <div>
                 <label for="image" class="block text-sm font-medium text-white/90 mb-1">Product Image</label>
-                @if($product->image)
+                @if($product->image_url)
                     <div class="mb-2">
-                        <img src="{{ $product->image }}" alt="Current Image" class="h-20 w-20 object-cover rounded-md border border-gray-200">
+                        <img src="{{ Storage::url($product->image_url) }}" alt="Current Image" class="h-20 w-20 object-cover rounded-md border border-gray-200">
                     </div>
                 @endif
                 <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md hover:border-black transition-colors">
